@@ -24,6 +24,15 @@ $stmtDonasi->execute();
 $donations = $stmtDonasi->fetchAll();
 
 $totalDonasi = array_sum(array_column($donations, 'jumlah_koin'));
+$stmtChat = $pdo->prepare("
+    SELECT c.id, c.pesan, c.created_at, u.nama AS nama_pengirim
+    FROM chat_logs c
+    JOIN users u ON c.user_id = u.id
+    ORDER BY c.created_at DESC
+    LIMIT 20
+");
+$stmtChat->execute();
+$chats = $stmtChat->fetchAll();
 
 $flash = null;
 if (function_exists('flash_get')) {
@@ -231,6 +240,33 @@ $fasilitas_list = ['Air Mancur Mana', 'Perpustakaan Kuno', 'Taman Lentera', 'Ked
                     <?php endif; ?>
                 </div>
             </div>
+        </div>
+        <!-- RUANG OBROLAN (CHAT LOGS) -->
+        <div class="guild-card p-4 mt-4">
+            <h5 class="fw-bold text-gold mb-3">💬 Obrolan Aula Guild</h5>
+
+            <form action="process/chat_process.php" method="POST" class="d-flex gap-2 mb-3">
+                <input type="text" name="pesan" class="form-control" maxlength="150" placeholder="Tulis pesan untuk petualang lain..." required>
+                <button type="submit" class="btn btn-gold px-4">Kirim</button>
+            </form>
+
+            <?php if (empty($chats)): ?>
+                <div class="text-secondary small text-center py-3">
+                    Belum ada obrolan. Sapa teman-teman guild dulu yuk!
+                </div>
+            <?php else: ?>
+                <div class="d-flex flex-column gap-2" style="max-height: 260px; overflow-y: auto;">
+                    <?php foreach ($chats as $c): ?>
+                        <div class="p-2 px-3 rounded" style="background-color: #0f172a; border: 1px solid #1e293b;">
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <span class="fw-semibold text-gold small"><?= htmlspecialchars($c['nama_pengirim']) ?></span>
+                                <small class="text-secondary"><?= date('d M H:i', strtotime($c['created_at'])) ?></small>
+                            </div>
+                            <div class="small"><?= htmlspecialchars($c['pesan']) ?></div>
+                        </div>
+                    <?php endforeach; ?>
+                </div>
+            <?php endif; ?>
         </div>
     </div>
 
