@@ -24,15 +24,6 @@ $stmtDonasi->execute();
 $donations = $stmtDonasi->fetchAll();
 
 $totalDonasi = array_sum(array_column($donations, 'jumlah_koin'));
-$stmtChat = $pdo->prepare("
-    SELECT c.id, c.pesan, c.created_at, u.nama AS nama_pengirim
-    FROM chat_logs c
-    JOIN users u ON c.user_id = u.id
-    ORDER BY c.created_at DESC
-    LIMIT 20
-");
-$stmtChat->execute();
-$chats = $stmtChat->fetchAll();
 
 $flash = null;
 if (function_exists('flash_get')) {
@@ -113,7 +104,10 @@ $fasilitas_list = ['Air Mancur Mana', 'Perpustakaan Kuno', 'Taman Lentera', 'Ked
     <nav class="navbar guild-nav px-3 px-md-4 py-3 mb-4">
         <div class="container">
             <span class="navbar-brand fw-bold text-gold mb-0 fs-5">🛡️ Kalgaro Guild Hall</span>
-            <div class="d-flex align-items-center gap-3">
+            <div class="d-flex align-items-center gap-2 gap-md-3 flex-wrap">
+                <a href="hall.php" class="btn btn-warning btn-sm fw-semibold">Aula</a>
+                <a href="receptionist.php" class="btn btn-outline-light btn-sm">Resepsionis</a>
+                <a href="chat.php" class="btn btn-outline-light btn-sm">Chill Room</a>
                 <span class="badge bg-warning text-dark fs-6 px-3 py-2">
                     💰 <?= number_format((int)$user['saldo'], 0, ',', '.') ?> Koin
                 </span>
@@ -239,68 +233,6 @@ $fasilitas_list = ['Air Mancur Mana', 'Perpustakaan Kuno', 'Taman Lentera', 'Ked
                         </div>
                     <?php endif; ?>
                 </div>
-            </div>
-        </div>
-        <!-- RUANG OBROLAN (CHAT LOGS) -->
-        <div class="guild-card p-4 mt-4">
-            <h5 class="fw-bold text-gold mb-3">💬 Obrolan Aula Guild</h5>
-
-            <form action="process/chat_process.php" method="POST" class="d-flex gap-2 mb-3">
-                <input type="text" name="pesan" class="form-control" maxlength="150" placeholder="Tulis pesan untuk petualang lain..." required>
-                <button type="submit" class="btn btn-gold px-4">Kirim</button>
-            </form>
-
-            <?php if (empty($chats)): ?>
-                <div class="text-secondary small text-center py-3">
-                    Belum ada obrolan. Sapa teman-teman guild dulu yuk!
-                </div>
-            <?php else: ?>
-                <div class="d-flex flex-column gap-2" style="max-height: 260px; overflow-y: auto;">
-                    <?php foreach ($chats as $c): ?>
-                        <div class="p-2 px-3 rounded" style="background-color: #0f172a; border: 1px solid #1e293b;">
-                            <div class="d-flex justify-content-between align-items-center mb-1">
-                                <span class="fw-semibold text-gold small"><?= htmlspecialchars($c['nama_pengirim']) ?></span>
-                                <small class="text-secondary"><?= date('d M H:i', strtotime($c['created_at'])) ?></small>
-                            </div>
-                            <div class="small"><?= htmlspecialchars($c['pesan']) ?></div>
-                        </div>
-                    <?php endforeach; ?>
-                </div>
-            <?php endif; ?>
-        </div>
-    </div>
-
-    <!-- MODAL EDIT DONASI -->
-    <div class="modal fade" id="editModal" tabindex="-1" aria-hidden="true">
-        <div class="modal-dialog modal-dialog-centered">
-            <div class="modal-content guild-card-gold">
-                <form action="process/donation_process.php" method="POST">
-                    <input type="hidden" name="action" value="update">
-                    <input type="hidden" name="donation_id" id="edit_id">
-
-                    <div class="modal-header border-secondary">
-                        <h5 class="modal-title text-gold fw-bold">✏️ Edit Catatan Donasi</h5>
-                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
-                    </div>
-                    <div class="modal-body">
-                        <div class="mb-3">
-                            <label for="edit_fasilitas" class="form-label">Fasilitas Guild</label>
-                            <select name="target_fasilitas" id="edit_fasilitas" class="form-select" required>
-                                <?php foreach ($fasilitas_list as $f): ?>
-                                    <option value="<?= htmlspecialchars($f) ?>"><?= htmlspecialchars($f) ?></option>
-                                <?php endforeach; ?>
-                            </select>
-                        </div>
-                        <div class="mb-2">
-                            <label for="edit_pesan" class="form-label">Pesan Dukungan</label>
-                            <textarea name="pesan_dukungan" id="edit_pesan" class="form-control" rows="3" maxlength="150"></textarea>
-                        </div>
-                    </div>
-                    <div class="modal-footer border-secondary">
-                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Tutup</button>
-                        <button type="submit" class="btn btn-gold">Simpan Perubahan</button>
-                    </div>
-                </form>
             </div>
         </div>
     </div>
