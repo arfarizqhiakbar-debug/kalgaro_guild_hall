@@ -4,26 +4,14 @@ require_login();
 
 $user_id = $_SESSION['user_id'];
 
-$stmt = $pdo->prepare("SELECT id, username, nama, role_guild, rank_guild, saldo, avatar FROM users WHERE id = ?");
-$stmt->execute([$user_id]);
-$user = $stmt->fetch();
+$stmtUser = $pdo->prepare("SELECT id, nama, role_guild, rank_guild, saldo FROM users WHERE id = ?");
+$stmtUser->execute([$user_id]);
+$user = $stmtUser->fetch();
 
 if (!$user) {
     header('Location: logout.php');
     exit;
 }
-
-$stmtDonasi = $pdo->prepare("
-    SELECT d.id, d.user_id, d.target_fasilitas, d.jumlah_koin, d.pesan_dukungan, d.created_at, u.nama AS nama_donatur
-    FROM donations d
-    JOIN users u ON d.user_id = u.id
-    WHERE d.deleted_at IS NULL
-    ORDER BY d.created_at DESC
-");
-$stmtDonasi->execute();
-$donations = $stmtDonasi->fetchAll();
-
-$totalDonasi = array_sum(array_column($donations, 'jumlah_koin'));
 
 $flash = null;
 if (function_exists('flash_get')) {
@@ -32,8 +20,6 @@ if (function_exists('flash_get')) {
     $flash = $_SESSION['flash'];
     unset($_SESSION['flash']);
 }
-
-$fasilitas_list = ['Air Mancur Mana', 'Perpustakaan Kuno', 'Taman Lentera', 'Kedai Istirahat'];
 ?>
 <!DOCTYPE html>
 <html lang="id">
@@ -42,71 +28,18 @@ $fasilitas_list = ['Air Mancur Mana', 'Perpustakaan Kuno', 'Taman Lentera', 'Ked
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Aula Utama — Kalgaro Guild Hall</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <style>
-        body {
-            background-color: #0b1120;
-            color: #e2e8f0;
-            font-family: 'Segoe UI', system-ui, sans-serif;
-            min-height: 100vh;
-        }
-        .guild-nav {
-            background-color: #0f172a;
-            border-bottom: 2px solid #d97706;
-        }
-        .guild-card {
-            background-color: #131d33;
-            border: 1px solid #334155;
-            border-radius: 12px;
-        }
-        .guild-card-gold {
-            background-color: #131d33;
-            border: 1.5px solid #d97706;
-            border-radius: 12px;
-        }
-        .saldo-box {
-            background-color: #0b1120;
-            border: 1px dashed #475569;
-            border-radius: 10px;
-        }
-        .text-gold {
-            color: #facc15;
-        }
-        .btn-gold {
-            background-color: #d97706;
-            color: #0b1120;
-            font-weight: 600;
-            border: none;
-        }
-        .btn-gold:hover {
-            background-color: #f59e0b;
-            color: #0b1120;
-        }
-        .form-control, .form-select {
-            background-color: #0f172a;
-            border-color: #334155;
-            color: #f8fafc;
-        }
-        .form-control:focus, .form-select:focus {
-            background-color: #0f172a;
-            border-color: #d97706;
-            color: #f8fafc;
-            box-shadow: 0 0 0 0.2rem rgba(217, 119, 6, 0.25);
-        }
-        .table-dark-custom {
-            --bs-table-bg: transparent;
-            --bs-table-border-color: #1e293b;
-            --bs-table-color: #e2e8f0;
-        }
-    </style>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    <link rel="stylesheet" href="assets/css/style.css">
 </head>
 <body>
 
     <nav class="navbar guild-nav px-3 px-md-4 py-3 mb-4">
         <div class="container">
-            <span class="navbar-brand fw-bold text-gold mb-0 fs-5">🛡️ Kalgaro Guild Hall</span>
+            <a href="hall.php" class="navbar-brand fw-bold text-gold mb-0 fs-5 text-decoration-none">🛡️ Kalgaro Guild Hall</a>
             <div class="d-flex align-items-center gap-2 gap-md-3 flex-wrap">
                 <a href="hall.php" class="btn btn-warning btn-sm fw-semibold">Aula</a>
                 <a href="receptionist.php" class="btn btn-outline-light btn-sm">Resepsionis</a>
+                <a href="donation.php" class="btn btn-outline-light btn-sm">Donasi</a>
                 <a href="chat.php" class="btn btn-outline-light btn-sm">Chill Room</a>
                 <span class="badge bg-warning text-dark fs-6 px-3 py-2">
                     💰 <?= number_format((int)$user['saldo'], 0, ',', '.') ?> Koin
@@ -125,164 +58,60 @@ $fasilitas_list = ['Air Mancur Mana', 'Perpustakaan Kuno', 'Taman Lentera', 'Ked
             </div>
         <?php endif; ?>
 
-        <div class="guild-card-gold p-4 text-center mb-4">
-            <div class="fs-1 mb-2">⚔️</div>
-            <h2 class="fw-bold mb-0"><?= htmlspecialchars($user['nama']) ?></h2>
-            <p class="text-secondary mb-2">@<?= htmlspecialchars($user['username']) ?></p>
-            <div class="d-flex justify-content-center gap-2 mb-3">
-                <span class="badge bg-primary"><?= htmlspecialchars($user['role_guild']) ?></span>
-                <span class="badge bg-warning text-dark"><?= htmlspecialchars($user['rank_guild']) ?></span>
-            </div>
-            <div class="saldo-box p-3 mx-auto" style="max-width: 520px;">
-                <small class="text-secondary d-block">Saldo Kas Petualang</small>
-                <span class="fs-3 fw-bold text-gold"><?= number_format((int)$user['saldo'], 0, ',', '.') ?> Koin</span>
+        <div class="guild-card p-4 mb-4">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+                <div>
+                    <h4 class="fw-bold text-gold mb-1">Selamat Datang di Aula, <?= htmlspecialchars($user['nama']) ?>!</h4>
+                    <p class="text-secondary mb-0">
+                        Role: <span class="text-light fw-semibold"><?= htmlspecialchars($user['role_guild']) ?></span>
+                        · Rank: <span class="text-warning fw-semibold"><?= htmlspecialchars($user['rank_guild']) ?></span>
+                    </p>
+                </div>
+                <span class="badge bg-dark border border-warning text-gold px-3 py-2 fs-6">
+                    Pilih ruangan di bawah untuk mulai
+                </span>
             </div>
         </div>
 
         <div class="row g-4">
-            <!-- FORM CREATE DONASI -->
-            <div class="col-lg-4">
-                <div class="guild-card p-4 h-100">
-                    <h5 class="fw-bold text-gold mb-3">🏗️ Salurkan Donasi</h5>
-                    <form id="formDonasi" action="process/donation_process.php" method="POST" novalidate>
-                        <input type="hidden" name="action" value="create">
-
-                        <div class="mb-3">
-                            <label for="target_fasilitas" class="form-label">Pilih Fasilitas Guild</label>
-                            <select name="target_fasilitas" id="target_fasilitas" class="form-select" required>
-                                <option value="">-- Pilih Fasilitas --</option>
-                                <?php foreach ($fasilitas_list as $f): ?>
-                                    <option value="<?= htmlspecialchars($f) ?>"><?= htmlspecialchars($f) ?></option>
-                                <?php endforeach; ?>
-                            </select>
-                            <div class="invalid-feedback">Pilih salah satu fasilitas dulu ya!</div>
-                        </div>
-
-                        <div class="mb-3">
-                            <label for="jumlah_koin" class="form-label">Jumlah Koin (Min. 100)</label>
-                            <input type="number" name="jumlah_koin" id="jumlah_koin" class="form-control" min="100" step="50" placeholder="Contoh: 500" required>
-                            <div id="koinError" class="invalid-feedback">Minimal donasi 100 Koin dan tidak boleh melebihi saldo!</div>
-                        </div>
-
-                        <div class="mb-3">
-                            <label for="pesan_dukungan" class="form-label">Pesan Dukungan</label>
-                            <textarea name="pesan_dukungan" id="pesan_dukungan" class="form-control" rows="3" maxlength="150" placeholder="Semangat membangun markas!"></textarea>
-                        </div>
-
-                        <button type="submit" class="btn btn-gold w-100 py-2">Kirim Donasi</button>
-                    </form>
-                </div>
+            <div class="col-md-4">
+                <a href="receptionist.php" class="text-decoration-none text-reset d-block h-100">
+                    <div class="guild-card room-card p-4 h-100 text-center">
+                        <i class="bi bi-journal-bookmark-fill fs-1 text-gold mb-3 d-block"></i>
+                        <h5 class="fw-bold text-gold mb-2">Meja Resepsionis</h5>
+                        <p class="text-secondary small mb-0">
+                            Lihat papan misi guild, pasang misi baru, ubah status, dan kelola daftar tugas petualang.
+                        </p>
+                    </div>
+                </a>
             </div>
 
-            <!-- TABEL READ / UPDATE / SOFT DELETE DONASI -->
-            <div class="col-lg-8">
-                <div class="guild-card p-4 h-100">
-                    <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
-                        <h5 class="fw-bold text-gold mb-0">📜 Papan Riwayat Donasi</h5>
-                        <span class="badge bg-dark border border-warning text-gold px-3 py-2">
-                            Total Terkumpul: <?= number_format($totalDonasi, 0, ',', '.') ?> Koin
-                        </span>
+            <div class="col-md-4">
+                <a href="donation.php" class="text-decoration-none text-reset d-block h-100">
+                    <div class="guild-card room-card p-4 h-100 text-center">
+                        <i class="bi bi-coin fs-1 text-gold mb-3 d-block"></i>
+                        <h5 class="fw-bold text-gold mb-2">Pos Donasi</h5>
+                        <p class="text-secondary small mb-0">
+                            Sumbangkan koin untuk pengembangan fasilitas markas guild dan pantau riwayat kontribusimu.
+                        </p>
                     </div>
+                </a>
+            </div>
 
-                    <?php if (empty($donations)): ?>
-                        <div class="text-center text-secondary py-5">
-                            Belum ada donasi yang tercatat. Jadilah petualang pertama yang menyumbang!
-                        </div>
-                    <?php else: ?>
-                        <div class="table-responsive">
-                            <table class="table table-dark-custom align-middle mb-0">
-                                <thead>
-                                    <tr class="text-secondary small">
-                                        <th>Petualang</th>
-                                        <th>Fasilitas</th>
-                                        <th>Jumlah</th>
-                                        <th>Pesan</th>
-                                        <th class="text-end">Aksi</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    <?php foreach ($donations as $d): ?>
-                                        <tr>
-                                            <td class="fw-semibold"><?= htmlspecialchars($d['nama_donatur']) ?></td>
-                                            <td><span class="badge bg-secondary"><?= htmlspecialchars($d['target_fasilitas']) ?></span></td>
-                                            <td class="text-gold fw-bold"><?= number_format((int)$d['jumlah_koin'], 0, ',', '.') ?></td>
-                                            <td class="small text-secondary"><?= $d['pesan_dukungan'] ? htmlspecialchars($d['pesan_dukungan']) : '<em>-</em>' ?></td>
-                                            <td class="text-end text-nowrap">
-                                                <?php if ((int)$d['user_id'] === (int)$user_id): ?>
-                                                    <button type="button"
-                                                        class="btn btn-outline-warning btn-sm me-1 btn-edit"
-                                                        data-id="<?= (int)$d['id'] ?>"
-                                                        data-fasilitas="<?= htmlspecialchars($d['target_fasilitas']) ?>"
-                                                        data-pesan="<?= htmlspecialchars($d['pesan_dukungan'] ?? '') ?>">
-                                                        Edit
-                                                    </button>
-
-                                                    <form action="process/donation_process.php" method="POST" class="d-inline" onsubmit="return confirm('Yakin ingin membatalkan donasi ini? Koin akan dikembalikan ke saldo.');">
-                                                        <input type="hidden" name="action" value="delete">
-                                                        <input type="hidden" name="donation_id" value="<?= (int)$d['id'] ?>">
-                                                        <button type="submit" class="btn btn-outline-danger btn-sm">Batal</button>
-                                                    </form>
-                                                <?php else: ?>
-                                                    <small class="text-secondary">-</small>
-                                                <?php endif; ?>
-                                            </td>
-                                        </tr>
-                                    <?php endforeach; ?>
-                                </tbody>
-                            </table>
-                        </div>
-                    <?php endif; ?>
-                </div>
+            <div class="col-md-4">
+                <a href="chat.php" class="text-decoration-none text-reset d-block h-100">
+                    <div class="guild-card room-card p-4 h-100 text-center">
+                        <i class="bi bi-chat-dots-fill fs-1 text-gold mb-3 d-block"></i>
+                        <h5 class="fw-bold text-gold mb-2">Chill Room</h5>
+                        <p class="text-secondary small mb-0">
+                            Istirahat sejenak dan ngobrol santai bareng anggota guild lain di ruang obrolan bersama.
+                        </p>
+                    </div>
+                </a>
             </div>
         </div>
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-    <script>
-        const userSaldo = <?= (int)$user['saldo'] ?>;
-
-        const formDonasi = document.getElementById('formDonasi');
-        formDonasi.addEventListener('submit', function (e) {
-            let valid = true;
-
-            const fasilitas = document.getElementById('target_fasilitas');
-            const koin      = document.getElementById('jumlah_koin');
-            const koinVal   = parseInt(koin.value, 10);
-            const koinError = document.getElementById('koinError');
-
-            if (!fasilitas.value) {
-                fasilitas.classList.add('is-invalid');
-                valid = false;
-            } else {
-                fasilitas.classList.remove('is-invalid');
-            }
-
-            if (isNaN(koinVal) || koinVal < 100) {
-                koinError.textContent = 'Minimal donasi adalah 100 Koin!';
-                koin.classList.add('is-invalid');
-                valid = false;
-            } else if (koinVal > userSaldo) {
-                koinError.textContent = 'Saldo kamu tidak cukup! Maksimal: ' + userSaldo.toLocaleString('id-ID') + ' Koin.';
-                koin.classList.add('is-invalid');
-                valid = false;
-            } else {
-                koin.classList.remove('is-invalid');
-            }
-
-            if (!valid) {
-                e.preventDefault();
-            }
-        });
-
-        const editModal = new bootstrap.Modal(document.getElementById('editModal'));
-        document.querySelectorAll('.btn-edit').forEach(btn => {
-            btn.addEventListener('click', function () {
-                document.getElementById('edit_id').value = this.dataset.id;
-                document.getElementById('edit_fasilitas').value = this.dataset.fasilitas;
-                document.getElementById('edit_pesan').value = this.dataset.pesan;
-                editModal.show();
-            });
-        });
-    </script>
 </body>
 </html>

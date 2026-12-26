@@ -3,7 +3,7 @@ require_once __DIR__ . '/../config/database.php';
 
 require_login();
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    header('Location: ../hall.php');
+    header('Location: ../donation.php');
     exit;
 }
 
@@ -20,12 +20,12 @@ if ($action === 'create') {
 
     if (!in_array($target_fasilitas, $allowed_fasilitas, true)) {
         flash_set('danger', 'Fasilitas tidak valid!');
-        header('Location: ../hall.php');
+        header('Location: ../donation.php');
         exit;
     }
     if ($jumlah_koin < 100) {
         flash_set('danger', 'Minimal donasi adalah 100 Koin!');
-        header('Location: ../hall.php');
+        header('Location: ../donation.php');
         exit;
     }
 
@@ -39,7 +39,7 @@ if ($action === 'create') {
         if ($jumlah_koin > $saldo) {
             $pdo->rollBack();
             flash_set('danger', 'Saldo koin tidak mencukupi! Saldo kamu: ' . number_format($saldo, 0, ',', '.'));
-            header('Location: ../hall.php');
+            header('Location: ../donation.php');
             exit;
         }
 
@@ -56,7 +56,7 @@ if ($action === 'create') {
         flash_set('danger', 'Terjadi kesalahan saat menyimpan donasi.');
     }
 
-    header('Location: ../hall.php');
+    header('Location: ../donation.php');
     exit;
 }
 
@@ -68,7 +68,7 @@ if ($action === 'update') {
 
     if ($donation_id <= 0 || !in_array($target_fasilitas, $allowed_fasilitas, true)) {
         flash_set('danger', 'Data edit tidak valid!');
-        header('Location: ../hall.php');
+        header('Location: ../donation.php');
         exit;
     }
 
@@ -76,7 +76,7 @@ if ($action === 'update') {
     $stmt->execute([$target_fasilitas, $pesan_dukungan, $donation_id, $user_id]);
 
     flash_set('success', 'Catatan donasi berhasil diperbarui!');
-    header('Location: ../hall.php');
+    header('Location: ../donation.php');
     exit;
 }
 
@@ -94,7 +94,7 @@ if ($action === 'delete') {
         if (!$donasi) {
             $pdo->rollBack();
             flash_set('danger', 'Donasi tidak ditemukan atau sudah dibatalkan.');
-            header('Location: ../hall.php');
+            header('Location: ../donation.php');
             exit;
         }
 
@@ -111,9 +111,9 @@ if ($action === 'delete') {
         flash_set('danger', 'Gagal membatalkan donasi.');
     }
 
-    header('Location: ../hall.php');
+    header('Location: ../donation.php');
     exit;
 }
 
-header('Location: ../hall.php');
+header('Location: ../donation.php');
 exit;

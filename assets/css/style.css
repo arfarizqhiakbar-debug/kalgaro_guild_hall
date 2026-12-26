@@ -1,0 +1,72 @@
+ body {
+            background-color: #0b1120;
+            color: #e2e8f0;
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            min-height: 100vh;
+        }
+        .guild-nav {
+            background-color: #0f172a;
+            border-bottom: 2px solid #d97706;
+        }
+        .guild-card {
+            background-color: #131d33;
+            border: 1px solid #334155;
+            border-radius: 14px;
+            transition: transform 0.2s ease, border-color 0.2s ease;
+        }
+        .room-card:hover {
+            transform: translateY(-4px);
+            border-color: #f59e0b;
+        }
+        .text-gold {
+            color: #facc15;
+        }
+        .btn-gold {
+            background-color: #d97706;
+            color: #0b1120;
+            font-weight: 600;
+            border: none;
+        }
+        .btn-gold:hover {
+            background-color: #f59e0b;
+            color: #0b1120;
+        }
+        .form-control, .form-select {
+            background-color: #0f172a;
+            border-color: #334155;
+            color: #f8fafc;
+        }
+        .form-control:focus, .form-select:focus {
+            background-color: #0f172a;
+            border-color: #d97706;
+            color: #f8fafc;
+            box-shadow: 0 0 0 0.2rem rgba(217, 119, 6, 0.25);
+        }
+        .quest-item {
+            background-color: #0f172a;
+            border: 1px solid #1e293b;
+            border-radius: 10px;
+        }
+        .quest-selesai {
+            opacity: 0.7;
+            border-color: #14532d;
+        }
+        .chat-box {
+            max-height: 420px;
+            overflow-y: auto;
+        }
+        .chat-bubble {
+            background-color: #0f172a;
+            border: 1px solid #1e293b;
+            border-radius: 10px;
+        }
+        .chat-bubble-me {
+            background-color: #1e293b;
+            border: 1px solid #d97706;
+            border-radius: 10px;
+        }
+        .table-dark-custom {
+            --bs-table-bg: transparent;
+            --bs-table-border-color: #1e293b;
+            --bs-table-color: #e2e8f0;
+        }

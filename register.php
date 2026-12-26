@@ -1,24 +1,34 @@
 <?php
 require_once __DIR__ . '/config/database.php';
 
-// Kalau sudah login, lempar langsung ke Aula Utama
 if (isset($_SESSION['user_id'])) {
     header('Location: hall.php');
     exit;
 }
 
-$nama = $username = $email = $error = '';
+$stmtGM = $pdo->prepare("SELECT COUNT(*) FROM users WHERE role_guild = 'Guild Master'");
+$stmtGM->execute();
+$adaGuildMaster = ((int) $stmtGM->fetchColumn()) > 0;
+
+$daftarRole = ['Warrior', 'Mage', 'Ranger', 'Cleric', 'Guardian', 'Assassin'];
+if (!$adaGuildMaster) {
+    array_unshift($daftarRole, 'Guild Master');
+}
+
+$nama = $username = $email = $role_guild = $error = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $nama       = trim($_POST['nama'] ?? '');
     $username   = trim($_POST['username'] ?? '');
     $email      = trim($_POST['email'] ?? '');
+    $role_guild = trim($_POST['role_guild'] ?? '');
     $password   = $_POST['password'] ?? '';
     $konfirmasi = $_POST['konfirmasi'] ?? '';
 
-    // Validasi Server-Side (Lapis 2)
-    if ($nama === '' || $username === '' || $email === '' || $password === '' || $konfirmasi === '') {
+    if ($nama === '' || $username === '' || $email === '' || $role_guild === '' || $password === '' || $konfirmasi === '') {
         $error = 'Semua kolom wajib diisi oleh calon petualang.';
+    } elseif (!in_array($role_guild, $daftarRole, true)) {
+        $error = 'Role guild tidak valid atau slot Guild Master sudah terisi.';
     } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
         $error = 'Format email tidak valid.';
     } elseif (strlen($password) < 6) {
@@ -27,19 +37,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $error = 'Konfirmasi kata sandi tidak cocok.';
     } else {
         try {
-            // Cek username/email kembar
             $stmt = $pdo->prepare("SELECT id FROM users WHERE username = ? OR email = ?");
             $stmt->execute([$username, $email]);
 
             if ($stmt->fetch()) {
                 $error = 'Username atau Email sudah digunakan anggota lain.';
             } else {
-                // Acak password & simpan ke MySQL
                 $hash = password_hash($password, PASSWORD_DEFAULT);
-                $stmt = $pdo->prepare("INSERT INTO users (username, email, password, nama) VALUES (?, ?, ?, ?)");
-                $stmt->execute([$username, $email, $hash, $nama]);
+                $stmt = $pdo->prepare("INSERT INTO users (username, email, password, nama, role_guild) VALUES (?, ?, ?, ?, ?)");
+                $stmt->execute([$username, $email, $hash, $nama, $role_guild]);
 
-                flash_set('success', 'Registrasi berhasil! Kartu Guild kamu sudah aktif, silakan masuk.');
+                flash_set('success', 'Registrasi berhasil sebagai ' . $role_guild . '! Silakan masuk.');
                 header('Location: index.php');
                 exit;
             }
@@ -49,9 +57,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 ?>
-
-
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -84,19 +89,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
       text-align: center;
       border-bottom: 1px solid #f59e0b;
     }
-    .form-control {
+    .form-control, .form-select {
       background-color: #0f172a;
       border: 1px solid #334155;
       color: #f8fafc;
     }
-    .form-control:focus {
+    .form-control:focus, .form-select:focus {
       background-color: #0f172a;
       border-color: #f59e0b;
       color: #fff;
       box-shadow: 0 0 0 0.2rem rgba(245, 158, 11, 0.25);
     }
     .form-label {
-        color: #e2e8f0;
+      color: #e2e8f0;
     }
   </style>
 </head>
@@ -130,6 +135,23 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
           <label class="form-label small fw-semibold">Email</label>
           <input type="email" name="email" id="email" class="form-control" required value="<?= htmlspecialchars($email) ?>" placeholder="petualang@kalgaro.id">
         </div>
+        <div class="mb-3">
+          <label for="role_guild" class="form-label small fw-semibold">Pilih Role Guild</label>
+          <select name="role_guild" id="role_guild" class="form-select" required>
+            <option value="">-- Pilih Role Petualang --</option>
+            <?php foreach ($daftarRole as $role): ?>
+              <option value="<?= htmlspecialchars($role) ?>" <?= ($role_guild === $role) ? 'selected' : '' ?>>
+                <?= htmlspecialchars($role) ?>
+                <?= ($role === 'Guild Master') ? ' (Tersedia 1 Slot!)' : '' ?>
+              </option>
+            <?php endforeach; ?>
+          </select>
+          <?php if ($adaGuildMaster): ?>
+            <small class="text-secondary d-block mt-1">
+              Slot Guild Master sudah terisi. Silakan pilih kelas petualang yang tersedia.
+            </small>
+          <?php endif; ?>
+        </div>
         <div class="row g-2 mb-4">
           <div class="col-6">
             <label class="form-label small fw-semibold">Kata Sandi</label>
@@ -153,13 +175,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 </div>
 
 <script>
-  // Validasi Client-Side (Lapis 1)
   document.getElementById('formRegister').addEventListener('submit', function(e) {
+    const role = document.getElementById('role_guild').value;
     const pass = document.getElementById('password').value;
     const konf = document.getElementById('konfirmasi').value;
     const errBox = document.getElementById('clientError');
 
-    if (pass.length < 6) {
+    if (role === '') {
+      e.preventDefault();
+      errBox.textContent = 'Validasi Client: Pilih role guild kamu dulu!';
+      errBox.classList.remove('d-none');
+    } else if (pass.length < 6) {
       e.preventDefault();
       errBox.textContent = 'Validasi Client: Kata sandi minimal 6 karakter!';
       errBox.classList.remove('d-none');

@@ -38,61 +38,7 @@ if (function_exists('flash_get')) {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Chill Room — Kalgaro Guild Hall</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <style>
-        body {
-            background-color: #0b1120;
-            color: #e2e8f0;
-            font-family: 'Segoe UI', system-ui, sans-serif;
-            min-height: 100vh;
-        }
-        .guild-nav {
-            background-color: #0f172a;
-            border-bottom: 2px solid #d97706;
-        }
-        .guild-card {
-            background-color: #131d33;
-            border: 1px solid #334155;
-            border-radius: 12px;
-        }
-        .text-gold {
-            color: #facc15;
-        }
-        .btn-gold {
-            background-color: #d97706;
-            color: #0b1120;
-            font-weight: 600;
-            border: none;
-        }
-        .btn-gold:hover {
-            background-color: #f59e0b;
-            color: #0b1120;
-        }
-        .form-control {
-            background-color: #0f172a;
-            border-color: #334155;
-            color: #f8fafc;
-        }
-        .form-control:focus {
-            background-color: #0f172a;
-            border-color: #d97706;
-            color: #f8fafc;
-            box-shadow: 0 0 0 0.2rem rgba(217, 119, 6, 0.25);
-        }
-        .chat-box {
-            max-height: 420px;
-            overflow-y: auto;
-        }
-        .chat-bubble {
-            background-color: #0f172a;
-            border: 1px solid #1e293b;
-            border-radius: 10px;
-        }
-        .chat-bubble-me {
-            background-color: #1e293b;
-            border: 1px solid #d97706;
-            border-radius: 10px;
-        }
-    </style>
+    <link rel="stylesheet" href="assets/css/style.css">
 </head>
 <body>
 
