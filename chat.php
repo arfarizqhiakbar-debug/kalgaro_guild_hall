@@ -111,24 +111,6 @@ if (function_exists('flash_get')) {
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-    <script>
-        const inputPesan = document.getElementById('pesan');
-        const charCount  = document.getElementById('charCount');
-        const formChat   = document.getElementById('formChat');
-
-        inputPesan.addEventListener('input', function () {
-            charCount.textContent = this.value.length + ' / 150 karakter';
-            if (this.value.trim() !== '') {
-                this.classList.remove('is-invalid');
-            }
-        });
-
-        formChat.addEventListener('submit', function (e) {
-            if (!inputPesan.value.trim()) {
-                inputPesan.classList.add('is-invalid');
-                e.preventDefault();
-            }
-        });
-    </script>
+    <script src="assets/js/style.js"></script>
 </body>
 </html>
