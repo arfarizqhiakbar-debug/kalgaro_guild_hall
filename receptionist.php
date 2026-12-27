@@ -83,7 +83,7 @@ $badgeBahaya = [
                         <div class="mb-3">
                             <label for="judul_misi" class="form-label">Judul Misi</label>
                             <input type="text" name="judul_misi" id="judul_misi" class="form-control" maxlength="100" placeholder="Contoh: Buru Goblin Hutan Utara" required>
-                            <div class="invalid-feedback">Judul misi wajib diisi (maks. 100 karakter).</div>
+                            <div class="invalid-feedback">Masa gak ada judulnya ??!!.</div>
                         </div>
 
                         <div class="mb-3">
@@ -98,7 +98,7 @@ $badgeBahaya = [
                         <div class="mb-3">
                             <label for="deskripsi" class="form-label">Deskripsi Misi</label>
                             <textarea name="deskripsi" id="deskripsi" class="form-control" rows="4" placeholder="Jelaskan lokasi, target, atau syarat misi..." required></textarea>
-                            <div class="invalid-feedback">Deskripsi misi nggak boleh kosong!</div>
+                            <div class="invalid-feedback">Jelasin juga donk misinya.</div>
                         </div>
 
                         <button type="submit" class="btn btn-gold w-100 py-2">Pasang di Papan Misi</button>
@@ -176,32 +176,6 @@ $badgeBahaya = [
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-    <script>
-        const formQuest = document.getElementById('formQuest');
-        formQuest.addEventListener('submit', function (e) {
-            let valid = true;
-
-            const judul = document.getElementById('judul_misi');
-            const desk  = document.getElementById('deskripsi');
-
-            if (!judul.value.trim()) {
-                judul.classList.add('is-invalid');
-                valid = false;
-            } else {
-                judul.classList.remove('is-invalid');
-            }
-
-            if (!desk.value.trim()) {
-                desk.classList.add('is-invalid');
-                valid = false;
-            } else {
-                desk.classList.remove('is-invalid');
-            }
-
-            if (!valid) {
-                e.preventDefault();
-            }
-        });
-    </script>
+    <script src="assets/js/style.js"></script>
 </body>
 </html>
