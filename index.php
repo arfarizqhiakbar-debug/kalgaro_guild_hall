@@ -45,8 +45,15 @@ $flash = flash_get();
   <title>Gerbang Masuk — <?= htmlspecialchars($_ENV['APP_NAME'] ?? 'Kalgaro Guild Hall') ?></title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css">
   <style>
-    body { background: radial-gradient(circle at top, #1e293b 0%, #0f172a 100%); min-height: 100vh; display: flex; align-items: center; justify-content: center; color: #f8fafc; }
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #f8fafc;
+    }
     .gate-card { max-width: 420px; width: 100%; background: rgba(30, 41, 59, 0.92); border: 1px solid #d97706; border-radius: 16px; box-shadow: 0 15px 35px rgba(0,0,0,.55); }
     .gate-header { background: linear-gradient(135deg, #b45309 0%, #78350f 100%); border-radius: 15px 15px 0 0; padding: 1.75rem; text-align: center; border-bottom: 1px solid #f59e0b; }
     .form-label { color: #e2e8f0; }
@@ -54,7 +61,7 @@ $flash = flash_get();
     .form-control:focus { background-color: #0f172a; border-color: #f59e0b; color: #fff; box-shadow: 0 0 0 0.2rem rgba(245,158,11,.25); }
   </style>
 </head>
-<body>
+<body class="login-bg">
 <div class="container py-4">
   <div class="card gate-card mx-auto">
     <div class="gate-header">
