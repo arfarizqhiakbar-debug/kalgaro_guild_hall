@@ -9,7 +9,7 @@ $stmtUser->execute([$user_id]);
 $user = $stmtUser->fetch();
 
 if (!$user) {
-    header('Location: logout.php');
+    header('Location: ../logout.php');
     exit;
 }
 
@@ -39,6 +39,7 @@ if (function_exists('flash_get')) {
                 <span class="badge bg-warning text-dark fs-6 px-3 py-2">
                     💰 <?= number_format((int)$user['saldo'], 0, ',', '.') ?> Koin
                 </span>
+                <button class="btn btn-outline-danger btn-sm px-3" data-bs-toggle="modal" data-bs-target="#deleteAccountModal">Hapus Akun</button>
                 <a href="logout.php" class="btn btn-outline-danger btn-sm px-3">Keluar</a>
             </div>
         </div>
@@ -108,5 +109,28 @@ if (function_exists('flash_get')) {
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <div class="modal fade" id="deleteAccountModal" tabindex="-1" aria-labelledby="deleteAccountModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content bg-dark text-light border-warning">
+                <div class="modal-header border-secondary">
+                    <h5 class="modal-title fw-bold text-warning" id="deleteAccountModalLabel">
+                        <i class="bi bi-exclamation-triangle-fill"></i> Hapus Akun Permanen</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <form action="process/delete_process.php" method="POST">
+                <div class="modal-body">
+                    <p>Ini kalo udah hilang, gak bisa dipulihkan lagi loh. Kalo yakin, tulis sandi buat konfirmasi:</p>
+                    <div class="mb-3">
+                        <label for="confirmDeletePassword" class="form-label small fw-semibold">Kata Sandi</label>
+                        <input type="password" class="form-control bg-dark text-light border-secondary" id="confirmDeletePassword" name="confirmDeletePassword" required placeholder="Masukkan kata sandi">
+                    </div>
+                </div>
+                <div class="modal-footer border-secondary">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+                    <button type="submit" class="btn btn-danger fw-bold">Hapus Akun</button>
+                </div>
+            </div>
+        </div>
+    </div>
 </body>
 </html>
