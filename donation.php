@@ -46,9 +46,9 @@ $fasilitas_list = ['Air Mancur Mana', 'Perpustakaan Kuno', 'Taman Lentera', 'Ked
 </head>
 <body class="treasure-bg">
 
-    <nav class="navbar guild-nav px-3 px-md-4 py-3 mb-4">
+    <nav class="navbar navbar-dark guild-nav px-3 px-md-4 py-3 mb-4">
         <div class="container">
-            <span class="navbar-brand fw-bold text-gold mb-0 fs-5">🛡️ Kalgaro Guild Hall</span>
+            <span class="navbar-brand fw-bold text-gold mb-0 fs-5">Kalgaro Guild Hall</span>
             <div class="d-flex align-items-center gap-2 gap-md-3 flex-wrap">
                 <a href="hall.php" class="btn btn-outline-light btn-sm fw-semibold">Kembali ke Aula</a>
                 <span class="badge bg-warning text-dark fs-6 px-3 py-2">
@@ -86,7 +86,7 @@ $fasilitas_list = ['Air Mancur Mana', 'Perpustakaan Kuno', 'Taman Lentera', 'Ked
             <!-- FORM CREATE DONASI -->
             <div class="col-lg-4">
                 <div class="guild-card p-4 h-100">
-                    <h5 class="fw-bold text-gold mb-3">🏗️ Salurkan Donasi</h5>
+                    <h5 class="fw-bold text-gold mb-3">Salurkan Donasi</h5>
                     <form id="formDonasi" action="process/donation_process.php" method="POST" novalidate>
                         <input type="hidden" name="action" value="create">
 

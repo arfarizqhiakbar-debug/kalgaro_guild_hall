@@ -125,11 +125,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
       <form method="post" id="formRegister" novalidate>
         <div class="mb-3">
           <label class="form-label small fw-semibold">Nama Karakter / Lengkap</label>
-          <input type="text" name="nama" id="nama" class="form-control" required value="<?= htmlspecialchars($nama) ?>" placeholder="Contoh: Arfa Kalgaro">
+          <input type="text" name="nama" id="nama" class="form-control" required value="<?= htmlspecialchars($nama) ?>" placeholder="Contoh: Xin Zhao">
         </div>
         <div class="mb-3">
           <label class="form-label small fw-semibold">Username (Unik)</label>
-          <input type="text" name="username" id="username" class="form-control" required value="<?= htmlspecialchars($username) ?>" placeholder="Contoh: arf_qhi_bar">
+          <input type="text" name="username" id="username" class="form-control" required value="<?= htmlspecialchars($username) ?>" placeholder="Contoh: The Spear of Demacia">
         </div>
         <div class="mb-3">
           <label class="form-label small fw-semibold">Email</label>
