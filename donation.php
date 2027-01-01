@@ -83,7 +83,6 @@ $fasilitas_list = ['Air Mancur Mana', 'Perpustakaan Kuno', 'Taman Lentera', 'Ked
         </div>
 
         <div class="row g-4">
-            <!-- FORM CREATE DONASI -->
             <div class="col-lg-4">
                 <div class="guild-card p-4 h-100">
                     <h5 class="fw-bold text-gold mb-3">Salurkan Donasi</h5>

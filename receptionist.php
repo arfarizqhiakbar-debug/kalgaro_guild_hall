@@ -72,7 +72,6 @@ $badgeBahaya = [
         <?php endif; ?>
 
         <div class="row g-4">
-            <!-- FORM TAMBAH MISI -->
             <div class="col-lg-4">
                 <div class="guild-card p-4 h-100">
                     <h5 class="fw-bold text-gold mb-3">📋 Tempel Misi Baru</h5>
@@ -105,7 +104,6 @@ $badgeBahaya = [
                 </div>
             </div>
 
-            <!-- PAPAN DAFTAR MISI -->
             <div class="col-lg-8">
                 <div class="guild-card p-4 h-100">
                     <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
